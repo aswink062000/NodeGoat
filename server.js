@@ -7,35 +7,77 @@ const session = require("express-session");
 // const csrf = require('csurf');
 const consolidate = require("consolidate"); // Templating library adapter for Express
 const swig = require("swig");
-// const helmet = require("helmet");
+const express = require("express");
+const favicon = require("serve-favicon");
+const bodyParser = require("body-parser");
+const session = require("express-session");
+const consolidate = require("consolidate"); // Templating library adapter for Express
+const swig = require("swig");
 const MongoClient = require("mongodb").MongoClient; // Driver for connecting to MongoDB
 const http = require("http");
 const marked = require("marked");
-//const nosniff = require('dont-sniff-mimetype');
-const app = express(); // Web framework to handle routing requests
 const routes = require("./app/routes");
 const { port, db, cookieSecret } = require("./config/config"); // Application config properties
-/*
-// Fix for A6-Sensitive Data Exposure
-// Load keys for establishing secure HTTPS connection
 const fs = require("fs");
 const https = require("https");
 const path = require("path");
+
+const helmet = require("helmet");
+const csrf = require("csurf");
+const csrfProtection = csrf({ cookie: true });
+
+const app = express();
+
+app.use(helmet());
+app.use(helmet.hidePoweredBy());
+app.use(helmet.frameguard());
+app.use(helmet.xssFilter());
+app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'", "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@2.0.0/dist/tf.min.js"],
+    styleSrc: ["'self'", "https://fonts.googleapis.com"],
+    imgSrc: ["'self'", "https://fonts.gstatic.com"],
+    fontSrc: ["'self'", "https://fonts.gstatic.com"],
+    objectSrc: ["'self'"],
+    mediaSrc: ["'self'"],
+    upgradeInsecureRequests: [],
+    reportUri: "https://example.com/report-violation"
+  }
+}));
+
+app.use(session({
+  secret: cookieSecret,
+  resave: false,
+  saveUninitialized: true,
+  cookie: {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict'
+  }
+}));
+
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(consolidate.swig());
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'swig');
+
 const httpsOptions = {
-    key: fs.readFileSync(path.resolve(__dirname, "./artifacts/cert/server.key")),
-    cert: fs.readFileSync(path.resolve(__dirname, "./artifacts/cert/server.crt"))
+  key: fs.readFileSync('path/to/your/key.pem'),
+  cert: fs.readFileSync('path/to/your/cert.pem')
 };
-*/
 
-MongoClient.connect(db, (err, db) => {
-    if (err) {
-        console.log("Error: DB: connect");
-        console.log(err);
-        process.exit(1);
-    }
-    console.log(`Connected to the database`);
+const server = https.createServer(httpsOptions, app);
+const io = require('socket.io')(server);
 
-    /*
+const routes = require("./app/routes");
+
+server.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
+});
     // Fix for A5 - Security MisConfig
     // TODO: Review the rest of helmet options, like "xssFilter"
     // Remove default x-powered-by response header
