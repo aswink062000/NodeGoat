@@ -12,8 +12,8 @@
 
             <div class="panel-body">
 
-                <form action="/memos" method="post" role="search">
-
+                <form action="{% url 'memos' %}" method="post" role="form">
+                    {% csrf_token %}
                     <div class="form-group">
                         <textarea class="form-control" name="memo"></textarea>
                         <p class="help-block">You may use Markdown syntax to format your memo</p>
@@ -28,7 +28,7 @@
         {% for doc in memosList %}
         <div class="panel panel-info">
             <div class="panel-body">
-                {{ marked(doc.memo) }}
+                {{ doc.memo|safe }}
             </div>
         </div>
         {% endfor %}
