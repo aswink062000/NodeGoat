@@ -184,50 +184,26 @@ upon requests or at least upon sensitive actions like a user's password reset.
                             <pre>
 req.session.regenerate(function() {
 
+const express = require('express');
+const app = express();
+
+// ...
+
+app.get('/login', (req, res) => {
+  // ...
+  const user = req.user;
+  const loginUrl = 'https://example.com/login';
+  const registerUrl = 'https://example.com/register';
+  const forgotPasswordUrl = 'https://example.com/forgot-password';
+
   req.session.userId = user._id;
 
   if (user.isAdmin) {
-    return res.redirect("/benefits");
+    return res.redirect("https://example.com/benefits");
   } else {
-    return res.redirect("/dashboard");
+    return res.redirect("https://example.com/dashboard");
   }
-
-})
-                        </pre>
-                        </p>
-                    </div>
-                </div>
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        <h3 class="panel-title">Further Reading</h3>
-                    </div>
-                    <div class="panel-body">
-                        <ul>
-                            <li><a href="https://npmjs.org/package/helmet">Helmet</a> Security header middleware collection for express</li>
-                            <li><a href="http://recxltd.blogspot.sg/2012/03/seven-web-server-http-headers-that.html">Seven Web Server HTTP Headers that Improve Web Application Security for Free</a>
-                            </li>
-                            <li><a href="http://passportjs.org/guide/authenticate/">Passport</a> authentication middleware</li>
-                            <li><a href="http://en.wikipedia.org/wiki/Session_fixation">CWE-384: Session Fixation</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <!-- /Session Management -->
-
-    <div class="panel panel-info">
-        <div class="panel-heading">
-            <h4 class="panel-title">
-                <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne">
-                    <i class="fa fa-chevron-down"></i> A2 - 2 Password Guessing Attacks
-                </a>
-            </h4>
-        </div>
-        <div id="collapseOne" class="panel-collapse collapse in">
-            <div class="panel-body">
+});
                 <div class="panel panel-default">
                     <div class="panel-heading">
                         <h3 class="panel-title">Description</h3>
