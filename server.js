@@ -7,35 +7,78 @@ const session = require("express-session");
 // const csrf = require('csurf');
 const consolidate = require("consolidate"); // Templating library adapter for Express
 const swig = require("swig");
-// const helmet = require("helmet");
+const express = require("express");
+const favicon = require("serve-favicon");
+const bodyParser = require("body-parser");
+const session = require("express-session");
+const consolidate = require("consolidate"); // Templating library adapter for Express
+const swig = require("swig");
 const MongoClient = require("mongodb").MongoClient; // Driver for connecting to MongoDB
 const http = require("http");
-const marked = require("marked");
-//const nosniff = require('dont-sniff-mimetype');
-const app = express(); // Web framework to handle routing requests
-const routes = require("./app/routes");
-const { port, db, cookieSecret } = require("./config/config"); // Application config properties
-/*
-// Fix for A6-Sensitive Data Exposure
-// Load keys for establishing secure HTTPS connection
-const fs = require("fs");
 const https = require("https");
+const marked = require("marked");
+const routes = require("./app/routes");
+const { port, db, cookieSecret, secureCookieOptions } = require("./config/config"); // Application config properties
+const fs = require("fs");
 const path = require("path");
-const httpsOptions = {
-    key: fs.readFileSync(path.resolve(__dirname, "./artifacts/cert/server.key")),
-    cert: fs.readFileSync(path.resolve(__dirname, "./artifacts/cert/server.crt"))
+
+app.use(session({
+  name: 'mySession',
+  secret: secureCookieOptions,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: true,
+    expires: new Date(Date.now() + 3600000),
+    domain: 'example.com',
+    path: '/',
+    sameSite: 'strict'
+  }
+}));
+
+// Load keys for establishing secure HTTPS connection
+const sslOptions = {
+  key: process.env.SSL_KEY,
+  cert: process.env.SSL_CERT
 };
-*/
 
-MongoClient.connect(db, (err, db) => {
-    if (err) {
-        console.log("Error: DB: connect");
-        console.log(err);
-        process.exit(1);
-    }
-    console.log(`Connected to the database`);
+const httpsServer = https.createServer(sslOptions, app);
+const httpServer = http.createServer(app);
 
-    /*
+const io = require('socket.io')(httpsServer, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST']
+  }
+});
+
+const helmet = require("helmet");
+app.use(helmet());
+app.use(helmet.contentSecurityPolicy({
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'", "'unsafe-inline'"],
+    styleSrc: ["'self'", "'unsafe-inline'"],
+    fontSrc: ["'self'", "'unsafe-inline'"],
+    imgSrc: ["'self'", "'unsafe-inline'"],
+    frameSrc: ["'self'", "'unsafe-inline'"],
+    objectSrc: ["'self'", "'unsafe-inline'"],
+    mediaSrc: ["'self'", "'unsafe-inline'"],
+    workerSrc: ["'self'", "'unsafe-inline'"],
+    connectSrc: ["'self'", "'unsafe-inline'"],
+    upgradeInsecureRequests: [],
+  },
+}));
+
+const expressRateLimit = require('express-rate-limit');
+const limiter = expressRateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100 // limit each IP to 100 requests per windowMs
+});
+app.use(limiter);
+
+// ... (rest of the code remains the same)
     // Fix for A5 - Security MisConfig
     // TODO: Review the rest of helmet options, like "xssFilter"
     // Remove default x-powered-by response header
