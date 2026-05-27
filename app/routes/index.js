@@ -49,37 +49,55 @@ const index = (app, db) => {
 
     // Contributions Page
     app.get("/contributions", isLoggedIn, contributionsHandler.displayContributions);
-    app.post("/contributions", isLoggedIn, contributionsHandler.handleContributionsUpdate);
+const SessionHandler = require("./session");
+const ProfileHandler = require("./profile");
+const BenefitsHandler = require("./benefits");
+const ContributionsHandler = require("./contributions");
+const AllocationsHandler = require("./allocations");
+const MemosHandler = require("./memos");
+const ResearchHandler = require("./research");
+const tutorialRouter = require("./tutorial");
+const ErrorHandler = require("./error").errorHandler;
 
-    // Benefits Page
-    app.get("/benefits", isLoggedIn, benefitsHandler.displayBenefits);
-    app.post("/benefits", isLoggedIn, benefitsHandler.updateBenefits);
-    /* Fix for A7 - checks user role to implement  Function Level Access Control
-     app.get("/benefits", isLoggedIn, isAdmin, benefitsHandler.displayBenefits);
-     app.post("/benefits", isLoggedIn, isAdmin, benefitsHandler.updateBenefits);
-     */
+// ... (context around line 72) ...
 
-    // Allocations Page
-    app.get("/allocations/:userId", isLoggedIn, allocationsHandler.displayAllocations);
+const allowedRedirectDomains = process.env.ALLOWED_REDIRECT_DOMAINS.split(',');
 
-    // Memos Page
-    app.get("/memos", isLoggedIn, memosHandler.displayMemos);
-    app.post("/memos", isLoggedIn, memosHandler.addMemos);
+app.post("/contributions", isLoggedIn, contributionsHandler.handleContributionsUpdate);
 
-    // Handle redirect for learning resources link
-    app.get("/learn", isLoggedIn, (req, res) => {
-        // Insecure way to handle redirects by taking redirect url from query string
-        return res.redirect(req.query.url);
-    });
+// Benefits Page
+app.get("/benefits", isLoggedIn, benefitsHandler.displayBenefits);
+app.post("/benefits", isLoggedIn, benefitsHandler.updateBenefits);
+/* Fix for A7 - checks user role to implement  Function Level Access Control
+app.get("/benefits", isLoggedIn, isAdmin, benefitsHandler.displayBenefits);
+app.post("/benefits", isLoggedIn, isAdmin, benefitsHandler.updateBenefits);
+*/
 
-    // Research Page
-    app.get("/research", isLoggedIn, researchHandler.displayResearch);
+// Allocations Page
+app.get("/allocations/:userId", isLoggedIn, allocationsHandler.displayAllocations);
 
-    // Mount tutorial router
-    app.use("/tutorial", tutorialRouter);
+// Memos Page
+app.get("/memos", isLoggedIn, memosHandler.displayMemos);
+app.post("/memos", isLoggedIn, memosHandler.addMemos);
 
-    // Error handling middleware
-    app.use(ErrorHandler);
+// Handle redirect for learning resources link
+app.get("/learn", isLoggedIn, (req, res) => {
+    const redirectUrl = req.query.url;
+    if (allowedRedirectDomains.includes(redirectUrl.split('://')[1].split('/')[0])) {
+        return res.redirect(redirectUrl);
+    } else {
+        return res.status(400).send('Invalid redirect URL');
+    }
+});
+
+// Research Page
+app.get("/research", isLoggedIn, researchHandler.displayResearch);
+
+// Mount tutorial router
+app.use("/tutorial", tutorialRouter);
+
+// Error handling middleware
+app.use(ErrorHandler);
 };
 
 module.exports = index;

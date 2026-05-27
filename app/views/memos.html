@@ -12,8 +12,8 @@
 
             <div class="panel-body">
 
-                <form action="/memos" method="post" role="search">
-
+                <form action="{% url 'create_memo' %}" method="post">
+                    {% csrf_token %}
                     <div class="form-group">
                         <textarea class="form-control" name="memo"></textarea>
                         <p class="help-block">You may use Markdown syntax to format your memo</p>
