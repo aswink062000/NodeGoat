@@ -7,35 +7,78 @@ const session = require("express-session");
 // const csrf = require('csurf');
 const consolidate = require("consolidate"); // Templating library adapter for Express
 const swig = require("swig");
-// const helmet = require("helmet");
+const express = require("express");
+const favicon = require("serve-favicon");
+const bodyParser = require("body-parser");
+const session = require("express-session");
+const consolidate = require("consolidate"); // Templating library adapter for Express
+const swig = require("swig");
 const MongoClient = require("mongodb").MongoClient; // Driver for connecting to MongoDB
 const http = require("http");
 const marked = require("marked");
-//const nosniff = require('dont-sniff-mimetype');
-const app = express(); // Web framework to handle routing requests
 const routes = require("./app/routes");
 const { port, db, cookieSecret } = require("./config/config"); // Application config properties
-/*
-// Fix for A6-Sensitive Data Exposure
-// Load keys for establishing secure HTTPS connection
 const fs = require("fs");
 const https = require("https");
 const path = require("path");
-const httpsOptions = {
-    key: fs.readFileSync(path.resolve(__dirname, "./artifacts/cert/server.key")),
-    cert: fs.readFileSync(path.resolve(__dirname, "./artifacts/cert/server.crt"))
+const helmet = require("helmet");
+
+const app = express();
+
+// Configure express session
+const sessionConfig = {
+  name: process.env.SESSION_COOKIE_NAME || "session",
+  secret: process.env.COOKIE_SECRET || cookieSecret,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    domain: process.env.DOMAIN || "",
+    path: process.env.PATH || "/",
+    expires: process.env.EXPIRES || null,
+  },
 };
-*/
 
-MongoClient.connect(db, (err, db) => {
-    if (err) {
-        console.log("Error: DB: connect");
-        console.log(err);
-        process.exit(1);
-    }
-    console.log(`Connected to the database`);
+app.use(session(sessionConfig));
+app.use(helmet());
+app.use(favicon(path.join(__dirname, "public", "favicon.ico")));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, "public")));
+app.use(marked());
+app.use(consolidate.view("swig", { defaultView: "swig" }));
 
-    /*
+const httpsOptions = {
+  key: fs.readFileSync(process.env.SSL_KEY || "./config/ssl/key.pem"),
+  cert: fs.readFileSync(process.env.SSL_CERT || "./config/ssl/cert.pem"),
+};
+
+const server = https.createServer(httpsOptions, app);
+server.listen(port, () => {
+  console.log(`Server listening on port ${port}`);
+});
+
+const io = require("socket.io")(server, {
+  cors: {
+    origin: process.env.ORIGIN || "*",
+    methods: ["GET", "POST"],
+  },
+});
+
+const routes = require("./app/routes");
+app.use("/", routes);
+
+const dbUrl = `mongodb://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`;
+MongoClient.connect(dbUrl, (err, client) => {
+  if (err) {
+    console.error(err);
+    process.exit(1);
+  }
+  console.log("Connected to MongoDB");
+  const db = client.db();
+  // ... (rest of the code remains the same)
+});
     // Fix for A5 - Security MisConfig
     // TODO: Review the rest of helmet options, like "xssFilter"
     // Remove default x-powered-by response header

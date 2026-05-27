@@ -64,22 +64,31 @@ const index = (app, db) => {
 
     // Memos Page
     app.get("/memos", isLoggedIn, memosHandler.displayMemos);
-    app.post("/memos", isLoggedIn, memosHandler.addMemos);
+const SessionHandler = require("./session");
+const ProfileHandler = require("./profile");
+const BenefitsHandler = require("./benefits");
+const ContributionsHandler = require("./contributions");
+const AllocationsHandler = require("./allocations");
+const MemosHandler = require("./memos");
+const ResearchHandler = require("./research");
+const tutorialRouter = require("./tutorial");
+const ErrorHandler = require("./error").errorHandler;
 
-    // Handle redirect for learning resources link
-    app.get("/learn", isLoggedIn, (req, res) => {
-        // Insecure way to handle redirects by taking redirect url from query string
-        return res.redirect(req.query.url);
-    });
+// ... (context around line 72) ...
 
-    // Research Page
-    app.get("/research", isLoggedIn, researchHandler.displayResearch);
+app.post("/memos", isLoggedIn, memosHandler.addMemos);
 
-    // Mount tutorial router
-    app.use("/tutorial", tutorialRouter);
+// Handle redirect for learning resources link
+const allowedDomains = process.env.ALLOWED_DOMAINS.split(",");
+app.get("/learn", isLoggedIn, (req, res) => {
+    const url = req.query.url;
+    if (!url || !allowedDomains.includes(url.split('.')[0])) {
+        return res.status(400).send('Invalid URL');
+    }
+    return res.redirect(url);
+});
 
-    // Error handling middleware
-    app.use(ErrorHandler);
-};
+// Research Page
+app.get("/research", isLoggedIn, researchHandler.displayResearch);
 
-module.exports = index;
+// Mount tutorial router

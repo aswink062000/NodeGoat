@@ -11,23 +11,30 @@ const { db } = require("../config/config");
 
 const USERS_TO_INSERT = [
     {
+const { MongoClient } = require("mongodb");
+const { db } = require("../config/config");
+
+const bcrypt = require('bcrypt');
+
+const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH || bcrypt.hashSync("Admin_123", 10);
+
+const users = [
+    {
         "_id": 1,
         "userName": "admin",
         "firstName": "Node Goat",
         "lastName": "Admin",
-        "password": "Admin_123",
-        //"password" : "$2a$10$8Zo/1e8KM8QzqOKqbDlYlONBOzukWXrM.IiyzqHRYDXqwB3gzDsba", // Admin_123
+        "password": adminPasswordHash,
         "isAdmin": true
     }, {
         "_id": 2,
         "userName": "user1",
         "firstName": "John",
         "lastName": "Doe",
-        "benefitStartDate": "2030-01-10",
-        "password": "User1_123"
-        // "password" : "$2a$10$RNFhiNmt2TTpVO9cqZElb.LQM9e1mzDoggEHufLjAnAKImc6FNE86",// User1_123
-    }, {
-        "_id": 3,
+        "password": bcrypt.hashSync("password123", 10),
+        "isAdmin": false
+    }
+];
         "userName": "user2",
         "firstName": "Will",
         "lastName": "Smith",

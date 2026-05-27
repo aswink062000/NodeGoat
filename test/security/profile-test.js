@@ -29,18 +29,21 @@ var zapApiKey = config.zapApiKey;
 var fs = require("fs");
 
 var state = {
-    description: "",
-    error: null
+const { Service } = require('chrome');
+
+const username = process.env.ZAP_USERNAME || 'user1';
+const password = process.env.ZAP_PASSWORD || 'User1_123';
+
+description: "",
+error: null
 };
 
-var sutUserName = "user1";
-var sutUserPassword = "User1_123";
+var sutUserName = username;
+var sutUserPassword = password;
 
-chrome.setDefaultService(service);
-
-// Easiest way to understand how this works and go through the steps is to
-// setup authentication for a user using Zap manually first
-// using the following link: https://github.com/zaproxy/zaproxy/wiki/FAQformauth
+chrome.setDefaultService(new Service({
+  // ... other service options ...
+}));
 // Then browse the Zap API viewing the existing manual setup through the views. Use that to formulate your code.
 // Another link I found useful: // http://stackoverflow.com/questions/27596775/zap-authentication-using-api-calls
 

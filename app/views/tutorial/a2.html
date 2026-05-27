@@ -183,18 +183,15 @@ upon requests or at least upon sensitive actions like a user's password reset.
                             By wrapping the below code as a function callback for the method req.session.regenerate()
                             <pre>
 req.session.regenerate(function() {
+const https = require('https');
 
-  req.session.userId = user._id;
+req.session.userId = user._id;
 
-  if (user.isAdmin) {
-    return res.redirect("/benefits");
-  } else {
-    return res.redirect("/dashboard");
-  }
-
-})
-                        </pre>
-                        </p>
+if (user.isAdmin) {
+  return res.redirect("https://example.com/benefits");
+} else {
+  return res.redirect("https://example.com/dashboard");
+}
                     </div>
                 </div>
                 <div class="panel panel-default">
