@@ -6,24 +6,21 @@
   "main": "server.js",
   "dependencies": {
     "bcrypt-nodejs": "0.0.3",
-    "body-parser": "^1.15.1",
+    "body-parser": "^1.20.0",
     "consolidate": "^0.14.1",
     "csurf": "^1.8.3",
     "dont-sniff-mimetype": "^1.0.0",
-    "express": "^4.13.4",
-    "express-session": "^1.13.0",
-    "forever": "^2.0.0",
-    "helmet": "^2.0.0",
-    "marked": "0.3.5",
-    "mongodb": "^2.1.18",
+    "express": "^4.21.0",
+    "express-session": "^1.20.0",
+    "forever": "^4.0.3",
+    "helmet": "^8.2.0",
+    "marked": "^4.0.9",
+    "mongodb": "^7.2.0",
     "needle": "2.2.4",
     "node-esapi": "0.0.1",
     "serve-favicon": "^2.3.0",
     "swig": "^1.4.2",
-    "underscore": "^1.8.3"
-  },
-  "comments": {
-    "//": "a9 insecure components"
+    "underscore": "^1.13.7"
   },
   "scripts": {
     "start": "node server.js",
@@ -39,9 +36,9 @@
     "cy:verify": "cypress verify"
   },
   "devDependencies": {
-    "async": "^2.0.0-rc.4",
-    "cross-env": "^7.0.2",
-    "cypress": "^3.3.1",
+    "async": "^2.6.3",
+    "cross-env": "^10.1.0",
+    "cypress": "^15.16.0",
     "grunt": "^1.0.3",
     "grunt-cli": "^1.2.0",
     "grunt-concurrent": "^2.3.0",
@@ -54,10 +51,10 @@
     "grunt-npm-install": "^0.3.0",
     "grunt-retire": "^0.3.12",
     "jshint": "2.12.0",
-    "mocha": "^2.4.5",
-    "nodemon": "^1.19.1",
-    "selenium-webdriver": "^2.53.2",
-    "should": "^8.3.1",
+    "mocha": "^11.7.6",
+    "nodemon": "^3.1.14",
+    "selenium-webdriver": "^4.44.0",
+    "should": "^13.2.3",
     "zaproxy": "^0.2.0"
   },
   "repository": "https://github.com/OWASP/NodejsGoat",
