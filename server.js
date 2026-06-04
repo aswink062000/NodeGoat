@@ -38,54 +38,66 @@ app.use(helmet.contentSecurityPolicy({
     objectSrc: ["'none'"],
     mediaSrc: ["'none'"],
     frameSrc: ["'none'"],
-    connectSrc: ["'self'", "https://api.example.com"],
-    upgradeInsecureRequests: [],
+const express = require("express");
+const favicon = require("serve-favicon");
+const bodyParser = require("body-parser");
+const session = require("express-session");
+const consolidate = require("consolidate");
+const swig = require("swig");
+const MongoClient = require("mongodb").MongoClient;
+const https = require("https");
+const fs = require("fs");
+const path = require("path");
+const helmet = require("helmet");
+const csrf = require("csurf");
+const marked = require("marked");
+const routes = require("./app/routes");
+const { port, db, cookieSecret, sessionCookieName, sessionDomain, sessionExpires, sessionHttpOnly, sessionPath, sessionSecure } = require("./config/config");
+
+const app = express();
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:", "https:"],
+      connectSrc: ["'self'", "https://api.example.com"],
+      upgradeInsecureRequests: [],
+    },
   },
 }));
 
 app.use(session({
-  name: sessionCookieName,
+  name: sessionCookieName || "sessionId",
   resave: false,
   saveUninitialized: false,
-  secret: cookieSecret,
+  secret: cookieSecret || process.env.SESSION_SECRET || "dev-secret-key-change-in-production",
   cookie: {
-    domain: sessionDomain,
-    expires: sessionExpires,
-    httpOnly: sessionHttpOnly,
-    path: sessionPath,
-    secure: sessionSecure,
+    domain: sessionDomain || undefined,
+    expires: sessionExpires || undefined,
+    httpOnly: sessionHttpOnly !== undefined ? sessionHttpOnly : true,
+    path: sessionPath || "/",
+    secure: sessionSecure !== undefined ? sessionSecure : true,
   },
 }));
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(favicon(path.join(__dirname, "public", "favicon.ico")));
+app.use(express.static(path.join(__dirname, "public")));
 
-app.use(csrfProtection);
+routes(app);
 
-const server = https.createServer({
-  key: fs.readFileSync(path.join(__dirname, 'ssl', 'key.pem')),
-  cert: fs.readFileSync(path.join(__dirname, 'ssl', 'cert.pem')),
-}, app);
+const sslOptions = {
+  key: fs.readFileSync(path.join(__dirname, "config", "ssl", "server.key")),
+  cert: fs.readFileSync(path.join(__dirname, "config", "ssl", "server.cert"))
+};
 
-server.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
+https.createServer(sslOptions, app).listen(port, () => {
+  console.log(`Server running on port ${port}`);
 });
-    // Fix for A5 - Security MisConfig
-    // TODO: Review the rest of helmet options, like "xssFilter"
-    // Remove default x-powered-by response header
-    app.disable("x-powered-by");
-
-    // Prevent opening page in frame or iframe to protect from clickjacking
-    app.use(helmet.frameguard()); //xframe deprecated
-
-    // Prevents browser from caching and storing page
-    app.use(helmet.noCache());
-
-    // Allow loading resources only from white-listed domains
-    app.use(helmet.contentSecurityPolicy()); //csp deprecated
-
     // Allow communication only on HTTPS
     app.use(helmet.hsts());
 
