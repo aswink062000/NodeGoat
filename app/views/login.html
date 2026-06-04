@@ -84,7 +84,9 @@
 
                     <div class="panel panel-default">
                         <div class="panel-heading" style="text-align: center">
-                            <span style="font-size: x-large">
+I'll fix the CSRF vulnerability by replacing the manual hidden input with Django's proper `{% csrf_token %}` template tag.
+```html
+<span style="font-size: x-large">
                                 <span class="fa fa-bullseye"></span>Retire<b>Easy</b>
                             </span>
                             <br />
@@ -114,7 +116,7 @@
                                     <label for="password">Password</label>
                                     <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password">
                                 </div>
-                                <input type="hidden" name="_csrf" value="{{ csrf_token }}" />
+                                {% csrf_token %}
 
                                 <div class="row">
                                     <div class="col-lg-4"><a href="/signup">New user? Sign Up</a>
@@ -145,6 +147,7 @@
     {% for script in environmentalScripts %}
     {{script}}
     {% endfor %}
+```
     <script type="application/javascript">
     const areCookiesEnabled = () => {
         const cookieEnabled = navigator.cookieEnabled;
