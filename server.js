@@ -38,10 +38,22 @@ app.use(helmet.contentSecurityPolicy({
     objectSrc: ["'none'"],
     mediaSrc: ["'none'"],
     frameSrc: ["'none'"],
-    connectSrc: ["'self'", "https://api.example.com"],
-    upgradeInsecureRequests: [],
-  },
-}));
+const express = require("express");
+const favicon = require("serve-favicon");
+const bodyParser = require("body-parser");
+const session = require("express-session");
+const consolidate = require("consolidate"); // Templating library adapter for Express
+const swig = require("swig");
+const MongoClient = require("mongodb").MongoClient; // Driver for connecting to MongoDB
+const http = require("http");
+const marked = require("marked");
+const routes = require("./app/routes");
+const { port, db, cookieSecret, sessionCookieName, sessionDomain, sessionExpires, sessionHttpOnly, sessionPath, sessionSecure } = require("./config/config"); // Application config properties
+const fs = require("fs");
+const https = require("https");
+const path = require("path");
+const helmet = require("helmet");
+const csrf = require("csurf");
 
 app.use(session({
   name: sessionCookieName,
@@ -51,9 +63,18 @@ app.use(session({
   cookie: {
     domain: sessionDomain,
     expires: sessionExpires,
-    httpOnly: sessionHttpOnly,
+    httpOnly: true,
     path: sessionPath,
-    secure: sessionSecure,
+    secure: true,
+  },
+}));
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      connectSrc: ["'self'", "https://api.example.com"],
+      upgradeInsecureRequests: [],
+    },
   },
 }));
 
@@ -61,31 +82,6 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 app.use(express.static(path.join(__dirname, 'public')));
-
-app.use(csrfProtection);
-
-const server = https.createServer({
-  key: fs.readFileSync(path.join(__dirname, 'ssl', 'key.pem')),
-  cert: fs.readFileSync(path.join(__dirname, 'ssl', 'cert.pem')),
-}, app);
-
-server.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
-});
-    // Fix for A5 - Security MisConfig
-    // TODO: Review the rest of helmet options, like "xssFilter"
-    // Remove default x-powered-by response header
-    app.disable("x-powered-by");
-
-    // Prevent opening page in frame or iframe to protect from clickjacking
-    app.use(helmet.frameguard()); //xframe deprecated
-
-    // Prevents browser from caching and storing page
-    app.use(helmet.noCache());
-
-    // Allow loading resources only from white-listed domains
-    app.use(helmet.contentSecurityPolicy()); //csp deprecated
-
     // Allow communication only on HTTPS
     app.use(helmet.hsts());
 
