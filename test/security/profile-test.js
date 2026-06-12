@@ -14,47 +14,7 @@ var proxy = require("selenium-webdriver/proxy");
 var path = chromeDriver.path;
 var service = new chrome.ServiceBuilder(path).build();
 
-// SUT is an acronym for System Under Test.
-var sutProtocol = "http://";
-var zapTargetApp = sutProtocol + config.hostName + ":" + config.port + "/";
-var zapOptions = {
-    proxy: (sutProtocol + config.zapHostName + ":" + config.zapPort + "/"),
-    targetApp: zapTargetApp
-};
-var ZapClient = require("zaproxy");
-var zaproxy = new ZapClient(zapOptions);
-var zapTargetAppRoute = "profile";
-var zapTargetAppAndRoute = zapTargetApp + zapTargetAppRoute;
-var zapApiKey = config.zapApiKey;
-var fs = require("fs");
-
-var state = {
-    description: "",
-    error: null
-};
-
-var sutUserName = "user1";
-var sutUserPassword = "User1_123";
-
-chrome.setDefaultService(service);
-
-// Easiest way to understand how this works and go through the steps is to
-// setup authentication for a user using Zap manually first
-// using the following link: https://github.com/zaproxy/zaproxy/wiki/FAQformauth
-// Then browse the Zap API viewing the existing manual setup through the views. Use that to formulate your code.
-// Another link I found useful: // http://stackoverflow.com/questions/27596775/zap-authentication-using-api-calls
-
-test.before(function() {
-    "use strict";
-    this.timeout(20000);
-    webDriver = new seleniumWebdriver.Builder()
-        .withCapabilities(seleniumWebdriver.Capabilities.chrome())
-        // http://code.tutsplus.com/tutorials/an-introduction-to-webdriver-using-the-javascript-bindings--cms-21855
-        // Proxy all requests through Zap before using Zap to find vulnerabilities,
-        // otherwise Zap will say: "URL not found in the scan tree".
-        .setProxy(proxy.manual({
-            http: config.zapHostName + ":" + config.zapPort
-        }))
+var sutProtocol = "http://"; var zapTargetApp = sutProtocol + config.hostName + ":" + config.port + "/"; var zapOptions = { proxy: (sutProtocol + config.zapHostName + ":" + config.zapPort + "/"), targetApp: zapTargetApp }; var ZapClient = require("zaproxy"); var zaproxy = new ZapClient(zapOptions); var zapTargetAppRoute = "profile"; var zapTargetAppAndRoute = zapTargetApp + zapTargetAppRoute; var zapApiKey = process.env.ZAP_API_KEY || config.zapApiKey; var fs = require("fs"); var state = { description: "", error: null }; var sutUserName = "user1"; var sutUserPassword = process.env.SUT_USER_PASSWORD || "User1_123"; chrome.setDefaultService(service); test.before(function() { "use strict"; this.timeout(20000); webDriver = new seleniumWebdriver.Builder() .withCapabilities(seleniumWebdriver.Capabilities.chrome()) .setProxy(proxy.manual({ http: config.zapHostName + ":" + config.zapPort }))
         .build();
     webDriver.getWindowHandle();
     webDriver.get(zapTargetApp);

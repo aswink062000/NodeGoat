@@ -64,40 +64,5 @@ const ErrorHandler = require("./error").errorHandler;
 const allowedRedirectDomains = process.env.ALLOWED_REDIRECT_DOMAINS.split(',');
 
 app.post("/contributions", isLoggedIn, contributionsHandler.handleContributionsUpdate);
-
-// Benefits Page
-app.get("/benefits", isLoggedIn, benefitsHandler.displayBenefits);
-app.post("/benefits", isLoggedIn, benefitsHandler.updateBenefits);
-/* Fix for A7 - checks user role to implement  Function Level Access Control
-app.get("/benefits", isLoggedIn, isAdmin, benefitsHandler.displayBenefits);
-app.post("/benefits", isLoggedIn, isAdmin, benefitsHandler.updateBenefits);
-*/
-
-// Allocations Page
-app.get("/allocations/:userId", isLoggedIn, allocationsHandler.displayAllocations);
-
-// Memos Page
-app.get("/memos", isLoggedIn, memosHandler.displayMemos);
-app.post("/memos", isLoggedIn, memosHandler.addMemos);
-
-// Handle redirect for learning resources link
-app.get("/learn", isLoggedIn, (req, res) => {
-    const redirectUrl = req.query.url;
-    if (allowedRedirectDomains.includes(redirectUrl.split('://')[1].split('/')[0])) {
-        return res.redirect(redirectUrl);
-    } else {
-        return res.status(400).send('Invalid redirect URL');
-    }
-});
-
-// Research Page
-app.get("/research", isLoggedIn, researchHandler.displayResearch);
-
-// Mount tutorial router
-app.use("/tutorial", tutorialRouter);
-
-// Error handling middleware
-app.use(ErrorHandler);
-};
-
-module.exports = index;
+const allowedUrls = process.env.ALLOWED_URLS || ['localhost'];
+if (!allowedUrls.includes(req.url)) return res.status(403).send('Forbidden'); app.get("/benefits", isLoggedIn, benefitsHandler.displayBenefits); app.post("/benefits", isLoggedIn, benefitsHandler.updateBenefits);
